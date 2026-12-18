@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useCategories } from "@/components/shared/CategoriesProvider";
 import { CATEGORY_ICONS } from "@/components/shared/categoryIcons";
+import { CATEGORY_IMAGES } from "@/data/categoryImages";
 
 const gridVariants: Variants = {
   hidden: {},
@@ -53,26 +55,39 @@ export default function CategoryGrid() {
         {categories.map((cat) => {
           const def = CATEGORY_ICONS[cat.slug];
           const Icon = def?.Icon;
+          const tile = CATEGORY_IMAGES[cat.slug]?.tile;
           return (
             <motion.div key={cat.slug} variants={tileVariants}>
               <Link
                 href={`/category/${cat.slug}`}
-                className="group flex flex-col items-center gap-2.5 rounded-2xl bg-white p-3.5 text-center shadow-soft ring-1 ring-[#1F2A2A]/[0.04] transition-[transform,box-shadow] duration-300 [transition-timing-function:var(--ease-soft)] hover:-translate-y-1.5 hover:shadow-lift sm:gap-3 sm:p-5"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white text-center shadow-soft ring-1 ring-[#1F2A2A]/[0.04] transition-[transform,box-shadow] duration-300 [transition-timing-function:var(--ease-soft)] hover:-translate-y-1.5 hover:shadow-lift"
               >
-                {/* Icon container */}
+                {/* Artwork — the category's square tile, or its icon on a
+                    tinted square when no artwork has been added yet. */}
                 <div
-                  className="flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 [transition-timing-function:var(--ease-soft)] group-hover:scale-110 sm:h-13 sm:w-13 sm:rounded-2xl"
-                  style={{ backgroundColor: def?.bgTint ?? "#EEFBF9" }}
+                  className="relative flex aspect-square items-center justify-center overflow-hidden"
+                  style={{ backgroundColor: def?.bgTint ?? "#F3EEFB" }}
                 >
-                  {Icon && (
-                    <Icon
-                      size={20}
-                      strokeWidth={1.75}
-                      style={{ color: def?.accentColor ?? "#2BC4B6" }}
+                  {tile ? (
+                    <Image
+                      src={tile}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 230px, (min-width: 1024px) 19vw, 32vw"
+                      className="object-cover transition-transform duration-500 [transition-timing-function:var(--ease-soft)] group-hover:scale-105"
                     />
+                  ) : (
+                    Icon && (
+                      <Icon
+                        size={28}
+                        strokeWidth={1.5}
+                        className="transition-transform duration-300 [transition-timing-function:var(--ease-soft)] group-hover:scale-110"
+                        style={{ color: def?.accentColor ?? "#2BC4B6" }}
+                      />
+                    )
                   )}
                 </div>
-                <span className="text-[11px] font-semibold leading-tight text-text-primary sm:text-xs">
+                <span className="flex flex-1 items-center justify-center px-1.5 py-2.5 text-[11px] font-semibold leading-tight text-text-primary sm:px-2 sm:py-3 sm:text-sm">
                   {cat.name}
                 </span>
               </Link>

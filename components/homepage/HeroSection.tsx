@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, ArrowRight, Sparkles, ShoppingBag, Home } from "lucide-react";
+import { HERO_IMAGE } from "@/data/categoryImages";
 
 interface Slide {
   headline: string;
@@ -204,7 +206,7 @@ export default function HeroSection() {
                 softly glowing icon. Reads more premium than a flat icon box. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none relative hidden h-44 w-44 shrink-0 select-none items-center justify-center md:flex"
+              className="pointer-events-none relative hidden h-44 w-44 shrink-0 select-none items-center justify-center md:flex lg:hidden"
             >
               <span className="absolute inset-0 rounded-full border border-white/15" />
               <span className="absolute inset-5 rounded-full border border-white/20" />
@@ -217,6 +219,25 @@ export default function HeroSection() {
             </div>
           </motion.div>
         </AnimatePresence>
+
+        {/* Product collage (large screens) — sits outside the animated slide
+            so it stays put while the headline rotates. Replaces the icon halo
+            from lg up, where there's room beside the text. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-16 top-1/2 z-10 hidden -translate-y-1/2 select-none lg:block xl:right-24"
+        >
+          <div className="absolute inset-0 -rotate-6 rounded-[28px] bg-white/15 ring-1 ring-white/25" />
+          <div className="relative h-[380px] w-[304px] rotate-2 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)] ring-4 ring-white/40">
+            <Image
+              src={HERO_IMAGE.src}
+              alt=""
+              fill
+              sizes="304px"
+              className="object-cover"
+            />
+          </div>
+        </div>
 
         {/* Prev / Next arrows */}
         <button
