@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, ChevronRight } from "lucide-react";
@@ -12,6 +11,7 @@ import {
 } from "@/components/shared/CategoriesProvider";
 import { useProducts } from "@/components/shared/ProductsProvider";
 import { useUIStore } from "@/store/uiStore";
+import ResponsivePicture from "@/components/shared/ResponsivePicture";
 import { CATEGORY_IMAGES } from "@/data/categoryImages";
 import CategorySidebar from "@/components/category/CategorySidebar";
 import SortDropdown from "@/components/category/SortDropdown";
@@ -139,7 +139,7 @@ export default function CategoryView({ slug, categoryName }: CategoryViewProps) 
   const activeCount = countActiveFilters(filters);
   const resultCount = filtered.length;
   const displayName = subInfo ? subInfo.name : categoryName;
-  const banner = CATEGORY_IMAGES[slug]?.banner;
+  const banner = CATEGORY_IMAGES[slug];
 
   return (
     <>
@@ -175,18 +175,17 @@ export default function CategoryView({ slug, categoryName }: CategoryViewProps) 
         </ol>
       </nav>
 
-      {/* Category banner — shown above the title (and kept when a
+      {/* Category banner — square picture on phones, wide one on larger
+          screens. Shown above the title (and kept when a
           subcategory is selected, since it belongs to the parent). */}
       {banner && (
         <div className="mt-4 overflow-hidden rounded-2xl shadow-soft ring-1 ring-[#1F2A2A]/[0.04] sm:rounded-3xl">
-          <Image
-            src={banner.src}
-            width={banner.width}
-            height={banner.height}
-            alt=""
-            sizes="(min-width: 1280px) 1216px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
-            loading="eager"
-            fetchPriority="high"
+          <ResponsivePicture
+            phone={banner.square}
+            phoneSizes="calc(100vw - 32px)"
+            desktop={banner.wide}
+            desktopSizes="(min-width: 1280px) 1216px, calc(100vw - 64px)"
+            eager
             className="block h-auto w-full"
           />
         </div>

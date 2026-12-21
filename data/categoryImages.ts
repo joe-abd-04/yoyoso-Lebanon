@@ -1,47 +1,64 @@
 /**
- * Category artwork, keyed by category slug.
+ * Category artwork, keyed by category slug. Every category has two pictures:
  *
- * - `tile`:   square image shown on the "Shop by Category" grid (homepage and
- *             /category). Every tile is 800×800.
- * - `banner`: wide banner shown at the top of /category/[slug]. Sizes vary a
- *             little per design, so each one carries its own width/height
- *             (next/image needs them to reserve space and avoid layout shift).
+ * - `square`: for phones (homepage slider + category page banner). Also used
+ *             as the small tile in the "Shop by Category" grid.
+ * - `wide`:   for tablets and computers (homepage slider + category page
+ *             banner). Sizes vary a little per design, so each picture carries
+ *             its own width/height to reserve space and avoid layout shift.
  *
- * Files live in public/images/categories/. A category with no entry here (for
- * example a new one added from the admin panel) falls back to its icon tile
- * and simply has no banner.
+ * <ResponsivePicture> picks the right one for the screen. Files live in
+ * public/images/categories/. A category with no entry here (for example a new
+ * one added from the admin panel) falls back to its icon tile, has no banner
+ * and is left out of the homepage slider.
  */
 
-export interface CategoryBanner {
+export interface Picture {
   src: string;
   width: number;
   height: number;
 }
 
 export interface CategoryImages {
-  tile: string;
-  banner: CategoryBanner;
+  square: Picture;
+  wide: Picture;
+  /** Homepage slider version of `wide`, when its shape isn't close to 3:1. */
+  heroWide?: Picture;
 }
 
-const tile = (slug: string) => `/images/categories/tiles/${slug}.webp`;
-const banner = (slug: string, width = 2172, height = 724): CategoryBanner => ({
-  src: `/images/categories/banners/${slug}.webp`,
-  width,
-  height,
-});
-
-const entry = (slug: string, b?: CategoryBanner): CategoryImages => ({
-  tile: tile(slug),
-  banner: b ?? banner(slug),
+const entry = (
+  slug: string,
+  wideWidth = 2172,
+  wideHeight = 724,
+): CategoryImages => ({
+  square: {
+    src: `/images/categories/square/${slug}.webp`,
+    width: 1200,
+    height: 1200,
+  },
+  wide: {
+    src: `/images/categories/banners/${slug}.webp`,
+    width: wideWidth,
+    height: wideHeight,
+  },
 });
 
 export const CATEGORY_IMAGES: Record<string, CategoryImages> = {
   "beauty": entry("beauty"),
   "fashion-accessories": entry("fashion-accessories"),
   "home-living": entry("home-living"),
-  "drinkware": entry("drinkware", banner("drinkware", 1942, 809)),
+  "drinkware": {
+    ...entry("drinkware", 1942, 809),
+    // Same picture with its background extended sideways to 3:1, so the
+    // slider doesn't crop the bottles.
+    heroWide: {
+      src: "/images/hero/drinkware-wide.webp",
+      width: 2172,
+      height: 724,
+    },
+  },
   "bags-travel": entry("bags-travel"),
-  "kids-baby": entry("kids-baby", banner("kids-baby", 2172, 566)),
+  "kids-baby": entry("kids-baby", 2172, 566),
   "stationery": entry("stationery"),
   "sports": entry("sports"),
   "pet-accessories": entry("pet-accessories"),
@@ -56,8 +73,8 @@ export const CATEGORY_IMAGES: Record<string, CategoryImages> = {
 // /category/sale is a backward-compat alias for on-sale.
 CATEGORY_IMAGES["sale"] = CATEGORY_IMAGES["on-sale"];
 
-/** Homepage hero artwork (a collage of products from every category). */
-export const HERO_IMAGE = {
+/** Main homepage picture: a collage of products from every category. */
+export const HERO_IMAGE: Picture = {
   src: "/images/hero/yoyoso-collection.webp",
   width: 1122,
   height: 1402,

@@ -55,7 +55,7 @@ export default function CategoryGrid() {
         {categories.map((cat) => {
           const def = CATEGORY_ICONS[cat.slug];
           const Icon = def?.Icon;
-          const tile = CATEGORY_IMAGES[cat.slug]?.tile;
+          const tile = CATEGORY_IMAGES[cat.slug]?.square.src;
           return (
             <motion.div key={cat.slug} variants={tileVariants}>
               <Link
